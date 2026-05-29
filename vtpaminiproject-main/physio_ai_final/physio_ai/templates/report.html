@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VPTA – Session Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+  :root {
+    --green-dark: #0d5c36;
+    --green-mid:  #1a8a52;
+    --green-light:#2ec27e;
+    --bg:         #f0f7f3;
+    --white:      #ffffff;
+    --text:       #0d1f16;
+    --muted:      #6b8c7a;
+    --border:     #c5e0d0;
+    --radius:     16px;
+    --shadow:     0 8px 40px rgba(13,92,54,0.12);
+  }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  nav {
+    background: var(--green-dark);
+    padding: 16px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .logo { font-family:'Syne',sans-serif; font-weight:800; font-size:1.3rem; color:#fff; }
+  .logo span { color: var(--green-light); }
+
+  .report-wrapper {
+    max-width: 780px;
+    margin: 40px auto 60px;
+    padding: 0 24px;
+  }
+
+  /* SUCCESS BANNER */
+  .success-banner {
+    text-align: center;
+    padding: 40px 20px 30px;
+  }
+  .check-circle {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.2rem;
+    margin: 0 auto 20px;
+    box-shadow: 0 8px 32px rgba(26,138,82,0.35);
+  }
+  .success-banner h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--green-dark);
+    margin-bottom: 8px;
+  }
+  .success-banner p { color: var(--muted); font-size: 1rem; }
+
+  /* REPORT CARD */
+  .report-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .report-header {
+    background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+    padding: 24px 32px;
+    color: #fff;
+  }
+  .report-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .report-header p {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.7);
+    margin-top: 4px;
+  }
+  .report-body { padding: 28px 32px; }
+
+  /* INFO GRID */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .info-cell {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+  .info-cell:nth-child(2n) { border-right: none; }
+  .info-cell:nth-last-child(-n+2) { border-bottom: none; }
+  .info-cell .key {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .info-cell .val {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+
+  /* STATS STRIP */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-box {
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--green-dark);
+    margin-bottom: 4px;
+  }
+  .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+
+  /* PERFORMANCE */
+  .perf-section { margin-bottom: 24px; }
+  .perf-section h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--green-dark);
+    margin-bottom: 14px;
+  }
+  .accuracy-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+  .accuracy-bar-label { font-size: 0.85rem; width: 120px; color: var(--text); }
+  .accuracy-bar-track {
+    flex: 1;
+    height: 10px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .accuracy-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--green-dark), var(--green-light));
+  }
+  .accuracy-bar-pct { font-size: 0.85rem; font-weight: 600; width: 42px; text-align: right; }
+
+  /* GRADE */
+  .grade-badge {
+    display: inline-block;
+    padding: 6px 20px;
+    border-radius: 99px;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .grade-A { background: rgba(46,194,126,0.15); color: var(--green-dark); border: 1.5px solid var(--green-light); }
+  .grade-B { background: rgba(245,197,66,0.12); color: #7a5c00; border: 1.5px solid #f5c542; }
+  .grade-C { background: rgba(224,82,82,0.1);   color: #7a1a1a; border: 1.5px solid #e05252; }
+
+  /* RECOMMENDATIONS */
+  .rec-list { list-style: none; padding: 0; }
+  .rec-list li {
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    background: rgba(13,92,54,0.05);
+    border-left: 3px solid var(--green-light);
+    font-size: 0.9rem;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* DISCLAIMER */
+  .disclaimer-box {
+    background: rgba(245,197,66,0.1);
+    border: 1px solid #f5c542;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 0.82rem;
+    color: #5a4200;
+    line-height: 1.6;
+  }
+
+  /* ACTIONS */
+  .action-row {
+    display: flex;
+    gap: 14px;
+    margin-top: 24px;
+  }
+  .btn-primary {
+    flex: 1;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(13,92,54,0.3); }
+  .btn-secondary {
+    flex: 1;
+    padding: 14px;
+    background: transparent;
+    color: var(--green-dark);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--green-mid); }
+
+  @media print {
+    nav, .action-row { display: none !important; }
+    body { background: white; }
+    .report-card { box-shadow: none; }
+  }
+
+  @media (max-width: 600px) {
+    .stats-strip { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: 1fr; }
+    .info-cell { border-right: none; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">VP<span>T</span>A</div>
+  <div style="font-size:0.85rem;color:rgba(255,255,255,0.6);">Session Report</div>
+</nav>
+
+<div class="report-wrapper">
+
+  <div class="success-banner">
+    <div class="check-circle">✅</div>
+    <h1>Session Complete!</h1>
+    <p>Here is your personalized physiotherapy session report.</p>
+  </div>
+
+  <div class="report-card">
+    <div class="report-header">
+      <h2>VPTA — Physiotherapy Session Report</h2>
+      <p id="report-date-line">—</p>
+    </div>
+    <div class="report-body">
+
+      <!-- Patient Info Grid -->
+      <div class="info-grid" id="info-grid">
+        <div class="info-cell"><div class="key">Patient Name</div><div class="val" id="r-name">—</div></div>
+        <div class="info-cell"><div class="key">Age / Gender</div><div class="val" id="r-age-gender">—</div></div>
+        <div class="info-cell"><div class="key">Condition</div><div class="val" id="r-condition">—</div></div>
+        <div class="info-cell"><div class="key">Pain Level</div><div class="val" id="r-pain">—</div></div>
+        <div class="info-cell"><div class="key">Intensity</div><div class="val" id="r-intensity">—</div></div>
+        <div class="info-cell"><div class="key">Session Time</div><div class="val" id="r-time">—</div></div>
+      </div>
+
+      <!-- Stats Strip -->
+      <div class="stats-strip">
+        <div class="stat-box">
+          <div class="stat-value" id="r-reps">0</div>
+          <div class="stat-label">Reps Completed</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="r-accuracy">—</div>
+          <div class="stat-label">Avg Accuracy</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="r-duration">—</div>
+          <div class="stat-label">Duration (sec)</div>
+        </div>
+      </div>
+
+      <!-- Performance -->
+      <div class="perf-section">
+        <h3>Performance Breakdown</h3>
+        <div class="accuracy-bar-wrap">
+          <div class="accuracy-bar-label">Overall Accuracy</div>
+          <div class="accuracy-bar-track">
+            <div class="accuracy-bar-fill" id="acc-bar" style="width:0%"></div>
+          </div>
+          <div class="accuracy-bar-pct" id="acc-pct">—</div>
+        </div>
+        <div class="accuracy-bar-wrap">
+          <div class="accuracy-bar-label">Rep Completion</div>
+          <div class="accuracy-bar-track">
+            <div class="accuracy-bar-fill" id="rep-bar" style="width:0%"></div>
+          </div>
+          <div class="accuracy-bar-pct" id="rep-pct">—</div>
+        </div>
+        <div style="margin-top:14px;">
+          Grade: <span class="grade-badge" id="grade-badge">—</span>
+        </div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="perf-section">
+        <h3>Therapist Recommendations</h3>
+        <ul class="rec-list" id="rec-list">
+          <li>Loading recommendations…</li>
+        </ul>
+      </div>
+
+      <!-- Disclaimer -->
+      <div class="disclaimer-box">
+        ⚠️ <b>Medical Disclaimer:</b> This AI-generated report is for informational purposes only.
+        It is not a substitute for professional medical advice. Always consult a licensed physiotherapist
+        before continuing or modifying your exercise program.
+      </div>
+
+      <!-- Actions -->
+      <div class="action-row">
+        <button class="btn-primary" onclick="window.print()">🖨️ Print / Save PDF</button>
+        <button class="btn-secondary" onclick="window.location.href='/'">🔁 New Session</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const report = JSON.parse(sessionStorage.getItem('report') || '{}');
+const p = report;
+
+// Populate
+document.getElementById('report-date-line').textContent = `${p.date || '—'} at ${p.time || '—'}`;
+document.getElementById('r-name').textContent       = p.name      || '—';
+document.getElementById('r-age-gender').textContent = `${p.age || '—'} yrs / ${p.gender || '—'}`;
+document.getElementById('r-condition').textContent  = p.condition || '—';
+document.getElementById('r-pain').textContent       = p.pain ? `${p.pain}/10` : '—';
+document.getElementById('r-intensity').textContent  = p.intensity || '—';
+document.getElementById('r-time').textContent       = `${p.duration || 0} seconds`;
+document.getElementById('r-reps').textContent       = p.repCount  || 0;
+document.getElementById('r-accuracy').textContent   = p.avgAccuracy ? p.avgAccuracy + '%' : '—';
+document.getElementById('r-duration').textContent   = p.duration  || 0;
+
+// Bars
+const acc = p.avgAccuracy || 0;
+const repPct = p.targetReps ? Math.round((p.repCount / p.targetReps) * 100) : 0;
+document.getElementById('acc-bar').style.width = acc + '%';
+document.getElementById('acc-pct').textContent = acc + '%';
+document.getElementById('rep-bar').style.width = repPct + '%';
+document.getElementById('rep-pct').textContent = repPct + '%';
+
+// Grade
+let grade = 'C', gradeText = 'Needs Improvement';
+if (acc >= 85 && repPct >= 90) { grade = 'A'; gradeText = 'Excellent'; }
+else if (acc >= 70 && repPct >= 60) { grade = 'B'; gradeText = 'Good'; }
+const gb = document.getElementById('grade-badge');
+gb.textContent = `${grade} — ${gradeText}`;
+gb.className = `grade-badge grade-${grade}`;
+
+// Recommendations
+const recs = [];
+if (acc >= 85) {
+  recs.push('Great technique! Consider increasing to ' + (parseInt(p.targetReps)+5) + ' reps next session.');
+  recs.push('Maintain slow, controlled movements — 2 seconds up, 2 seconds down.');
+} else if (acc >= 65) {
+  recs.push('Focus on completing the full range of motion — fully flex the arm, then fully extend.');
+  recs.push('Slow down the movement. Quality repetitions are more beneficial than speed.');
+} else {
+  recs.push('Work on completing the full range of motion. Try for angle > 160° when extending.');
+  recs.push('Consider reducing reps to ' + Math.max(5, parseInt(p.targetReps)-5) + ' and focusing on form.');
+}
+
+if (p.condition?.includes('Hand') || p.condition?.includes('Stroke')) {
+  recs.push('For hand/stroke rehabilitation: perform 3 sets per day with 10-minute rest between sets.');
+  recs.push('Use light resistance bands once full range of motion is consistently achieved.');
+}
+recs.push('Stay hydrated and stop if you feel sharp pain. Progress at your own comfort level.');
+recs.push('Schedule a follow-up with your physiotherapist after completing 5 sessions.');
+
+const recList = document.getElementById('rec-list');
+recList.innerHTML = recs.map(r => `<li>${r}</li>`).join('');
+</script>
+</body>
+</html>

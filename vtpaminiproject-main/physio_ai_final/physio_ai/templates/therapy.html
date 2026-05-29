@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VPTA – Therapy Session</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gd:#0a4a2c;--gm:#166b40;--gl:#25c76e;--gs:#1eff8a;
+  --bg:#060f09;--card:#0c1a10;--card2:#0f2016;
+  --border:#183324;--border2:#1f4030;
+  --muted:#4d7a60;--muted2:#6b9c7a;
+  --good:#25c76e;--warn:#f5c542;--bad:#e05252;
+  --r:16px;--r2:12px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:#fff;min-height:100vh}
+
+/* ═══ NAV ═══ */
+nav{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:13px 32px;
+  background:rgba(6,15,9,.98);
+  border-bottom:1px solid var(--border2);
+  position:sticky;top:0;z-index:200;
+  backdrop-filter:blur(12px);
+}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.25rem;
+      background:linear-gradient(90deg,#fff,var(--gl));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-center{display:flex;gap:6px}
+.lang-btn{
+  padding:5px 14px;border-radius:20px;font-size:.78rem;font-weight:600;
+  border:1.5px solid var(--border2);background:transparent;color:var(--muted2);
+  cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;
+}
+.lang-btn:hover{border-color:var(--gl);color:#fff}
+.lang-btn.active{background:var(--gl);border-color:var(--gl);color:#000}
+.nav-r{font-size:.82rem;color:var(--muted)}
+.nav-r b{color:#fff}
+
+/* ═══ MAIN GRID ═══ */
+.grid{
+  display:grid;
+  grid-template-columns:1fr 340px;
+  gap:20px;
+  padding:20px 32px 32px;
+  max-width:1360px;
+  margin:0 auto;
+}
+
+/* ═══ LEFT COLUMN ═══ */
+.left-col{display:flex;flex-direction:column;gap:16px}
+
+/* VIDEO PANEL */
+.vpanel{
+  position:relative;background:#000;
+  border-radius:var(--r);overflow:hidden;
+  border:1px solid var(--border2);
+  aspect-ratio:4/3;
+  box-shadow:0 0 0 1px rgba(37,199,110,.08), 0 20px 60px rgba(0,0,0,.6);
+}
+#live-feed{width:100%;height:100%;object-fit:cover;display:block}
+#rep-flash{
+  position:absolute;inset:0;
+  background:rgba(37,199,110,.15);
+  border:3px solid var(--gl);
+  border-radius:var(--r);
+  display:none;z-index:12;pointer-events:none;
+}
+
+/* DEMO STRIP below video */
+.demo-strip{
+  background:var(--card2);border:1px solid var(--border2);
+  border-radius:var(--r2);padding:16px 20px;
+  display:flex;align-items:center;gap:18px;
+}
+.demo-anim{
+  width:110px;height:80px;flex-shrink:0;
+  background:rgba(37,199,110,.06);
+  border-radius:10px;border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.demo-text h3{
+  font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;
+  color:var(--gl);margin-bottom:5px;
+}
+.demo-text p{font-size:.82rem;color:var(--muted2);line-height:1.55}
+.demo-steps{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.dstep{
+  font-size:.72rem;font-weight:600;padding:3px 10px;
+  border-radius:20px;border:1px solid var(--border2);color:var(--muted2);
+}
+.dstep.active-step{background:rgba(37,199,110,.15);border-color:var(--gl);color:var(--gl)}
+
+/* ═══ OVERLAY ═══ */
+#start-overlay{
+  position:absolute;inset:0;
+  background:rgba(6,10,8,.94);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;text-align:center;padding:44px;z-index:20;
+  backdrop-filter:blur(4px);
+}
+#start-overlay h2{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;
+  background:linear-gradient(90deg,#fff,var(--gl));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+#start-overlay p{color:var(--muted2);font-size:.9rem;max-width:300px;line-height:1.65}
+.cnum{font-family:'Syne',sans-serif;font-size:6rem;font-weight:800;
+      color:var(--gl);display:none;
+      text-shadow:0 0 40px rgba(37,199,110,.6)}
+.btn-go{
+  padding:14px 40px;
+  background:linear-gradient(135deg,var(--gd),var(--gm));
+  color:#fff;border:none;border-radius:50px;
+  font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;
+  cursor:pointer;letter-spacing:.02em;
+  box-shadow:0 4px 28px rgba(37,199,110,.3);
+  transition:transform .15s,box-shadow .15s;
+  border:1px solid rgba(37,199,110,.3);
+}
+.btn-go:hover{transform:translateY(-2px);box-shadow:0 8px 36px rgba(37,199,110,.4)}
+
+/* ═══ RIGHT PANEL ═══ */
+.rpanel{display:flex;flex-direction:column;gap:14px}
+
+.card{
+  background:var(--card);border:1px solid var(--border2);
+  border-radius:var(--r2);padding:18px;
+}
+.ctitle{
+  font-family:'Syne',sans-serif;font-size:.68rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:12px;
+}
+
+/* Instruction */
+.ibox{
+  background:rgba(37,199,110,.08);
+  border:1px solid rgba(37,199,110,.2);
+  border-radius:10px;padding:13px;
+  font-size:.88rem;color:rgba(255,255,255,.9);
+  line-height:1.65;min-height:72px;
+  transition:all .3s;
+}
+
+/* Rest timer */
+.rest-bar-wrap{margin-top:10px;display:none}
+.rest-label{font-size:.72rem;color:var(--warn);font-weight:600;margin-bottom:5px}
+.rest-track{height:6px;background:var(--border2);border-radius:99px;overflow:hidden}
+.rest-fill{height:100%;background:var(--warn);border-radius:99px;
+           transition:width .1s linear;width:100%}
+.rest-countdown{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;
+                color:var(--warn);text-align:center;margin-top:4px}
+
+/* Reps */
+.rep-row{display:flex;align-items:baseline;gap:5px}
+.rep-n{font-family:'Syne',sans-serif;font-size:5rem;font-weight:800;
+       line-height:1;color:var(--gl);transition:transform .18s;
+       text-shadow:0 0 30px rgba(37,199,110,.4)}
+.rep-n.pop{transform:scale(1.22)}
+.rep-of{color:var(--muted);font-size:1.05rem}
+.pbar{height:7px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:10px}
+.pfill{height:100%;background:linear-gradient(90deg,var(--gm),var(--gs));
+       border-radius:99px;transition:width .5s;width:0%}
+.chips{display:flex;gap:8px;margin-top:10px}
+.chip{flex:1;text-align:center;padding:7px;border-radius:8px;font-size:.78rem;
+      font-weight:600;border:1.5px solid var(--border2);color:var(--muted);transition:all .25s}
+.chip.on{border-color:var(--gl);background:rgba(37,199,110,.12);color:var(--gl)}
+
+/* Accuracy */
+.aval{font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;
+      text-align:center;padding:8px 0 2px;transition:color .3s}
+.asub{text-align:center;font-size:.73rem;color:var(--muted);margin-bottom:8px}
+.abar{height:5px;background:var(--border);border-radius:99px;overflow:hidden}
+.afill{height:100%;border-radius:99px;transition:width .4s,background .4s}
+
+/* Feedback */
+.fbox{
+  min-height:60px;border-radius:10px;padding:12px;
+  font-size:.87rem;font-weight:500;line-height:1.5;
+  border:1.5px solid var(--border2);
+  background:rgba(255,255,255,.03);color:#fff;transition:all .3s;
+}
+.fbox.good{background:rgba(37,199,110,.1);border-color:var(--good);color:var(--good)}
+.fbox.warn{background:rgba(245,197,66,.09);border-color:var(--warn);color:var(--warn)}
+.fbox.bad {background:rgba(224,82,82,.09);border-color:var(--bad); color:var(--bad)}
+
+/* Settings */
+.settings-row{display:flex;flex-direction:column;gap:10px}
+.vrow{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--muted2)}
+.tog{width:40px;height:22px;background:var(--border2);border-radius:99px;
+     position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.tog.on{background:var(--gm)}
+.tog::after{content:'';position:absolute;width:16px;height:16px;background:#fff;
+            border-radius:50%;top:3px;left:3px;transition:left .2s}
+.tog.on::after{left:21px}
+
+/* End button */
+.btn-end{
+  width:100%;padding:14px;background:transparent;
+  border:1.5px solid var(--border2);color:var(--muted);
+  border-radius:12px;font-family:'Syne',sans-serif;font-size:.95rem;
+  cursor:not-allowed;transition:all .25s;
+}
+.btn-end.on{
+  background:linear-gradient(135deg,var(--gd),var(--gm));
+  border-color:rgba(37,199,110,.4);color:#fff;font-weight:700;cursor:pointer;
+  box-shadow:0 4px 24px rgba(37,199,110,.22);
+}
+.btn-end.on:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(37,199,110,.3)}
+.lock-msg{font-size:.72rem;color:var(--warn);text-align:center;margin-top:6px}
+
+@media(max-width:960px){
+  .grid{grid-template-columns:1fr}
+  .demo-strip{flex-direction:column;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">VPTA</div>
+  <div class="nav-center">
+    <button class="lang-btn active" onclick="setLang('en')" id="lb-en">🇬🇧 English</button>
+    <button class="lang-btn" onclick="setLang('kn')" id="lb-kn">🇮🇳 ಕನ್ನಡ</button>
+    <button class="lang-btn" onclick="setLang('hi')" id="lb-hi">🇮🇳 हिंदी</button>
+  </div>
+  <div class="nav-r">Patient: <b id="nav-name">—</b></div>
+</nav>
+
+<div class="grid">
+
+  <!-- ═══ LEFT ═══ -->
+  <div class="left-col">
+
+    <!-- VIDEO -->
+    <div class="vpanel">
+      <img id="live-feed" src="" alt="">
+      <div id="rep-flash"></div>
+
+      <!-- Start overlay -->
+      <div id="start-overlay">
+        <div style="font-size:2.8rem">🧘</div>
+        <h2>Ready to Begin?</h2>
+        <p>Your webcam opens automatically. Stand back so your <b>full arm</b> — shoulder to wrist — is clearly visible.</p>
+        <button class="btn-go" onclick="beginSession()">▶&nbsp; Start Therapy</button>
+        <div class="cnum" id="cnum"></div>
+      </div>
+    </div>
+
+    <!-- DEMO STRIP -->
+    <div class="demo-strip">
+      <!-- Animated SVG demo of elbow flexion -->
+      <div class="demo-anim">
+        <svg id="demo-svg" viewBox="0 0 110 80" xmlns="http://www.w3.org/2000/svg" width="110" height="80">
+          <!-- Torso -->
+          <rect x="44" y="18" width="22" height="28" rx="8" fill="#1a3a28" stroke="#25c76e" stroke-width="1.2"/>
+          <!-- Head -->
+          <circle cx="55" cy="11" r="8" fill="#1a3a28" stroke="#25c76e" stroke-width="1.2"/>
+          <!-- Upper arm (fixed) shoulder to elbow -->
+          <line id="upper-arm" x1="44" y1="28" x2="28" y2="48" stroke="#25c76e" stroke-width="4" stroke-linecap="round"/>
+          <!-- Forearm (animated) elbow to wrist -->
+          <line id="forearm" x1="28" y1="48" x2="12" y2="68" stroke="#1eff8a" stroke-width="4" stroke-linecap="round"/>
+          <!-- Joints -->
+          <circle cx="44" cy="28" r="4" fill="#25c76e"/>
+          <circle cx="28" cy="48" r="5" fill="#25c76e" stroke="#fff" stroke-width="1.5"/>
+          <circle id="wrist-dot" cx="12" cy="68" r="3.5" fill="#1eff8a"/>
+          <!-- Angle arc -->
+          <path id="angle-arc" d="" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"/>
+          <!-- Angle text -->
+          <text id="angle-lbl" x="34" y="62" font-size="8" fill="#00e5ff" font-family="monospace">—°</text>
+        </svg>
+      </div>
+
+      <div class="demo-text">
+        <h3 id="demo-title">Elbow Flexion — How to do it</h3>
+        <p id="demo-desc">Watch the animation and follow along. Keep your elbow close to your body.</p>
+        <div class="demo-steps">
+          <span class="dstep active-step" id="ds0" id="ds0">① Arm down</span>
+          <span class="dstep" id="ds1">② Raise forearm</span>
+          <span class="dstep" id="ds2">③ Full flex</span>
+          <span class="dstep" id="ds3">④ Lower slowly</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /left-col -->
+
+  <!-- ═══ RIGHT PANEL ═══ -->
+  <div class="rpanel">
+
+    <!-- Instruction -->
+    <div class="card">
+      <div class="ctitle">📢 Current Instruction</div>
+      <div class="ibox" id="ibox">Waiting for session to start…</div>
+      <!-- Rest timer bar -->
+      <div class="rest-bar-wrap" id="rest-bar-wrap">
+        <div class="rest-label">⏸ Rest between reps</div>
+        <div class="rest-track"><div class="rest-fill" id="rest-fill"></div></div>
+        <div class="rest-countdown" id="rest-countdown">2.0s</div>
+      </div>
+    </div>
+
+    <!-- Reps -->
+    <div class="card">
+      <div class="ctitle">💪 Repetitions</div>
+      <div class="rep-row">
+        <div class="rep-n" id="rep-n">0</div>
+        <div class="rep-of">&nbsp;/&nbsp;<span id="rep-target">10</span></div>
+      </div>
+      <div class="pbar"><div class="pfill" id="pfill"></div></div>
+      <div class="chips">
+        <div class="chip on" id="chip-down">⬇ Extend</div>
+        <div class="chip"    id="chip-up">⬆ Flex</div>
+      </div>
+    </div>
+
+    <!-- Accuracy -->
+    <div class="card">
+      <div class="ctitle">🎯 Movement Accuracy</div>
+      <div class="aval" id="aval">—%</div>
+      <div class="asub">Based on elbow angle quality</div>
+      <div class="abar"><div class="afill" id="afill" style="width:0%;background:var(--good)"></div></div>
+    </div>
+
+    <!-- AI Feedback -->
+    <div class="card">
+      <div class="ctitle">🤖 AI Feedback</div>
+      <div class="fbox" id="fbox">Press Start to begin.</div>
+    </div>
+
+    <!-- Settings -->
+    <div class="card">
+      <div class="ctitle">⚙️ Settings</div>
+      <div class="settings-row">
+        <div class="vrow">
+          <div class="tog on" id="vtog" onclick="toggleVoice()"></div>
+          <span id="vlbl">Voice guidance: ON</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- End button -->
+    <button class="btn-end" id="end-btn" onclick="tryEnd()">✅ Complete Session &amp; Get Report</button>
+    <div class="lock-msg" id="lock-msg">🔒 Complete at least 5 reps to unlock</div>
+
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  MULTILINGUAL CONTENT
+// ═══════════════════════════════════════════════════
+const LANG = {
+  en: {
+    name:'English', code:'en-GB',
+    welcome:    n=>`Hello ${n}! Starting your elbow flexion session. Raise your forearm slowly toward your shoulder, then lower it back down.`,
+    instrStart: r=>`Elbow Flexion — Raise your forearm to your shoulder and lower it back. Complete ${r} repetitions.`,
+    raise:      'Slowly raise your forearm toward your shoulder.',
+    keepRaising:'Keep raising — bring your hand to your shoulder!',
+    holdFlex:   'Hold the flex, then slowly lower your arm.',
+    extending:  'Good — fully extend your arm downward.',
+    goodFlex:   'Great flex! Now slowly lower your arm back down.',
+    repDone:    n=>`Rep ${n} done! Rest and then go again.`,
+    rest:       s=>`Rest... ${s} seconds`,
+    noBody:     'No body detected — step back so your shoulder to wrist is visible.',
+    complete:   (n,r)=>`Excellent ${n}! All ${r} reps complete! Generating your report.`,
+    demoTitle:  'Elbow Flexion — How to do it',
+    demoDesc:   'Keep your elbow close to your side. Raise forearm to shoulder, then lower slowly.',
+    steps:      ['① Arm down','② Raise forearm','③ Full flex','④ Lower slowly'],
+    lockMsg:    n=>`🔒 ${n} more rep${n>1?'s':''} needed`,
+    needMore:   n=>`Please complete at least 5 repetitions. You have done ${n} so far.`,
+    sessionEnd: 'Session ended. Generating your report now.',
+  },
+  kn: {
+    name:'ಕನ್ನಡ', code:'kn-IN',
+    welcome:    n=>`ನಮಸ್ಕಾರ ${n}! ನಿಮ್ಮ ಮೊಣಕೈ ಚಿಕಿತ್ಸೆ ಆರಂಭವಾಗುತ್ತಿದೆ. ನಿಮ್ಮ ಮುಂಭುಜವನ್ನು ನಿಧಾನವಾಗಿ ಭುಜದೆಡೆಗೆ ಮೇಲಕ್ಕೆ ಎತ್ತಿ, ನಂತರ ಕೆಳಗೆ ಇಳಿಸಿ.`,
+    instrStart: r=>`ಮೊಣಕೈ ಬಾಗಿಸುವಿಕೆ — ನಿಮ್ಮ ಮುಂಭುಜವನ್ನು ಭುಜಕ್ಕೆ ಮೇಲಕ್ಕೆ ಎತ್ತಿ ಮತ್ತು ಕೆಳಗೆ ಇಳಿಸಿ. ${r} ಪುನರಾವರ್ತನೆಗಳನ್ನು ಮಾಡಿ.`,
+    raise:      'ನಿಮ್ಮ ಮುಂಭುಜವನ್ನು ನಿಧಾನವಾಗಿ ಭುಜದೆಡೆಗೆ ಮೇಲಕ್ಕೆ ಎತ್ತಿ.',
+    keepRaising:'ಮೇಲಕ್ಕೆ ಎತ್ತಿ — ನಿಮ್ಮ ಕೈಯನ್ನು ಭುಜದ ಬಳಿಗೆ ತನ್ನಿ!',
+    holdFlex:   'ಬಾಗಿಸಿ ಹಿಡಿಯಿರಿ, ನಂತರ ನಿಧಾನವಾಗಿ ಕೆಳಗೆ ಇಳಿಸಿ.',
+    extending:  'ಚೆನ್ನಾಗಿದೆ — ನಿಮ್ಮ ಕೈಯನ್ನು ಸಂಪೂರ್ಣ ಕೆಳಗೆ ಚಾಚಿ.',
+    goodFlex:   'ಅದ್ಭುತ! ಈಗ ನಿಧಾನವಾಗಿ ಕೆಳಗೆ ಇಳಿಸಿ.',
+    repDone:    n=>`${n} ಪುನರಾವರ್ತನೆ ಮುಗಿಯಿತು! ವಿಶ್ರಮಿಸಿ ಮತ್ತೆ ಮಾಡಿ.`,
+    rest:       s=>`ವಿಶ್ರಾಂತಿ... ${s} ಸೆಕೆಂಡ್`,
+    noBody:     'ದೇಹ ಕಾಣಿಸಲಿಲ್ಲ — ಹಿಂದೆ ಸರಿಯಿರಿ, ಭುಜದಿಂದ ಮಣಿಕಟ್ಟಿನವರೆಗೆ ಕಾಣಿಸಲಿ.',
+    complete:   (n,r)=>`ಶಾಭಾಷ್ ${n}! ಎಲ್ಲಾ ${r} ಪುನರಾವರ್ತನೆಗಳು ಮುಗಿದಿವೆ!`,
+    demoTitle:  'ಮೊಣಕೈ ಬಾಗಿಸುವಿಕೆ — ಹೇಗೆ ಮಾಡಬೇಕು',
+    demoDesc:   'ಮೊಣಕೈಯನ್ನು ಶರೀರದ ಹತ್ತಿರ ಇಡಿ. ಮುಂಭುಜವನ್ನು ಮೇಲಕ್ಕೆ ಎತ್ತಿ, ನಿಧಾನವಾಗಿ ಕೆಳಗಿಳಿಸಿ.',
+    steps:      ['① ಕೈ ಕೆಳಗೆ','② ಮೇಲಕ್ಕೆ ಎತ್ತಿ','③ ಸಂಪೂರ್ಣ ಬಾಗಿಸಿ','④ ನಿಧಾನ ಇಳಿಸಿ'],
+    lockMsg:    n=>`🔒 ${n} ಪುನರಾವರ್ತನೆ ಇನ್ನೂ ಬೇಕು`,
+    needMore:   n=>`ದಯವಿಟ್ಟು ಕನಿಷ್ಠ 5 ಪುನರಾವರ್ತನೆ ಮಾಡಿ. ನೀವು ${n} ಮಾಡಿದ್ದೀರಿ.`,
+    sessionEnd: 'ಅಧಿವೇಶನ ಮುಗಿದಿದೆ. ವರದಿ ತಯಾರಾಗುತ್ತಿದೆ.',
+  },
+  hi: {
+    name:'हिंदी', code:'hi-IN',
+    welcome:    n=>`नमस्ते ${n}! आपकी कोहनी थेरेपी शुरू हो रही है। अपनी बांह धीरे-धीरे कंधे की तरफ उठाएं, फिर नीचे लाएं।`,
+    instrStart: r=>`कोहनी मोड़ व्यायाम — अपनी बांह को कंधे तक उठाएं और नीचे लाएं। ${r} बार दोहराएं।`,
+    raise:      'अपनी बांह को धीरे-धीरे कंधे की तरफ उठाएं।',
+    keepRaising:'उठाते रहें — हाथ को कंधे तक लाएं!',
+    holdFlex:   'मोड़ को थोड़ा रोकें, फिर धीरे-धीरे नीचे लाएं।',
+    extending:  'अच्छा — अब अपनी बांह पूरी तरह नीचे फैलाएं।',
+    goodFlex:   'बहुत अच्छा! अब धीरे-धीरे नीचे लाएं।',
+    repDone:    n=>`${n} बार हो गया! आराम करें और फिर करें।`,
+    rest:       s=>`आराम... ${s} सेकंड`,
+    noBody:     'शरीर नहीं दिखा — पीछे हटें, कंधे से कलाई तक दिखना चाहिए।',
+    complete:   (n,r)=>`शाबाश ${n}! सभी ${r} दोहराव पूरे हुए!`,
+    demoTitle:  'कोहनी मोड़ — कैसे करें',
+    demoDesc:   'कोहनी को बगल में रखें। बांह कंधे तक उठाएं, फिर धीरे नीचे लाएं।',
+    steps:      ['① बांह नीचे','② ऊपर उठाएं','③ पूरा मोड़','④ धीरे नीचे'],
+    lockMsg:    n=>`🔒 ${n} और दोहराव चाहिए`,
+    needMore:   n=>`कृपया कम से कम 5 बार करें। आपने ${n} बार किया है।`,
+    sessionEnd: 'सत्र समाप्त। रिपोर्ट बन रही है।',
+  }
+};
+
+// ═══════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════
+const MIN_REPS   = 5;
+const REST_SECS  = 2.0;
+const patient    = JSON.parse(sessionStorage.getItem('patient') || '{}');
+const targetReps = parseInt(patient.targetReps) || 10;
+
+let lang         = 'en';
+let running      = false;
+let repCount     = 0;
+let phase        = 'down';
+let voiceOn      = true;
+let lastSpoken   = '';
+let lastFeedback = '';
+let accHistory   = [];
+let sessionStart = null;
+let pollHandle   = null;
+let prevRep      = 0;
+
+document.getElementById('nav-name').textContent    = patient.name || 'Patient';
+document.getElementById('rep-target').textContent  = targetReps;
+
+// ═══════════════════════════════════════════════════
+//  LANGUAGE
+// ═══════════════════════════════════════════════════
+function setLang(l) {
+  lang = l;
+  ['en','kn','hi'].forEach(x =>
+    document.getElementById('lb-'+x).classList.toggle('active', x===l));
+  // Update demo strip text
+  const T = LANG[l];
+  document.getElementById('demo-title').textContent = T.demoTitle;
+  document.getElementById('demo-desc').textContent  = T.demoDesc;
+  T.steps.forEach((s,i) => {
+    const el = document.getElementById('ds'+i);
+    if(el) el.textContent = s;
+  });
+  lastSpoken = ''; // allow re-speak
+}
+
+// ═══════════════════════════════════════════════════
+//  ANIMATED SVG DEMO
+// ═══════════════════════════════════════════════════
+(function animateDemo() {
+  // Elbow at fixed (28,48). Forearm rotates from extended to flexed.
+  const EX = 70;   // extended angle (deg from vertical) → arm down
+  const FL = 10;   // flexed angle → arm up toward shoulder
+  let t = 0;
+  let dir = 1;     // 1=flexing, -1=extending
+  let stepIdx = 0;
+  const STEPS = [0,1,2,3];
+
+  function degToRad(d){ return d * Math.PI / 180; }
+
+  function setStep(i){
+    STEPS.forEach(s => {
+      const el = document.getElementById('ds'+s);
+      if(el) el.classList.toggle('active-step', s===i);
+    });
+  }
+
+  function tick(){
+    // t goes 0→1 (flexing) then 1→0 (extending)
+    t += dir * 0.012;
+    if(t >= 1){ t=1; dir=-1; }
+    if(t <= 0){ t=0; dir= 1; }
+
+    // Current angle (degrees from vertical, lower=more flexed)
+    const ang = EX + (FL - EX) * t; // EX when t=0, FL when t=1
+    const rad = degToRad(ang);
+
+    // Forearm endpoint from elbow (28,48), length=28
+    const L = 28;
+    const wx = 28 - Math.sin(rad)*L;
+    const wy = 48 + Math.cos(rad)*L;
+
+    document.getElementById('forearm').setAttribute('x2', wx.toFixed(1));
+    document.getElementById('forearm').setAttribute('y2', wy.toFixed(1));
+    document.getElementById('wrist-dot').setAttribute('cx', wx.toFixed(1));
+    document.getElementById('wrist-dot').setAttribute('cy', wy.toFixed(1));
+
+    // Elbow angle shown
+    const elbowAngle = Math.round(180 - ang*2); // rough visual
+    document.getElementById('angle-lbl').textContent = elbowAngle + '°';
+
+    // Step indicator
+    const newStep = t < 0.1 ? 0 : t < 0.45 ? 1 : t < 0.9 ? 2 : (dir < 0 ? 3 : 2);
+    if(newStep !== stepIdx){ stepIdx=newStep; setStep(stepIdx); }
+
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+
+// ═══════════════════════════════════════════════════
+//  VOICE
+// ═══════════════════════════════════════════════════
+function speak(text, force=false) {
+  if(!voiceOn || !text) return;
+  if(!force && text === lastSpoken) return;
+  lastSpoken = text;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang  = LANG[lang].code;
+  u.rate  = 0.9;
+  u.pitch = 1.05;
+  window.speechSynthesis.speak(u);
+}
+
+function toggleVoice() {
+  voiceOn = !voiceOn;
+  document.getElementById('vtog').classList.toggle('on', voiceOn);
+  document.getElementById('vlbl').textContent = 'Voice guidance: ' + (voiceOn ? 'ON' : 'OFF');
+}
+
+// ═══════════════════════════════════════════════════
+//  SESSION START
+// ═══════════════════════════════════════════════════
+function beginSession() {
+  const overlay = document.getElementById('start-overlay');
+  const cnum    = document.getElementById('cnum');
+  overlay.querySelector('.btn-go').style.display = 'none';
+  cnum.style.display = 'block';
+
+  let count = 3;
+  cnum.textContent = count;
+  speak(String(count), true);
+
+  const tick = setInterval(() => {
+    count--;
+    if(count > 0) {
+      cnum.textContent = count;
+      speak(String(count), true);
+    } else {
+      clearInterval(tick);
+      overlay.style.display = 'none';
+      startStream();
+    }
+  }, 1000);
+}
+
+function startStream() {
+  document.getElementById('live-feed').src = '/video_feed';
+  running      = true;
+  sessionStart = Date.now();
+
+  speak(LANG[lang].welcome(patient.name || 'there'), true);
+  setInstr(LANG[lang].instrStart(targetReps));
+
+  fetch('/reset_reps', { method:'POST' });
+  pollHandle = setInterval(pollState, 350);
+}
+
+// ═══════════════════════════════════════════════════
+//  POLLING + UI
+// ═══════════════════════════════════════════════════
+function setInstr(t) { document.getElementById('ibox').textContent = t; }
+
+function pollState() {
+  if(!running) return;
+  fetch('/state').then(r=>r.json()).then(updateUI).catch(()=>{});
+}
+
+function updateUI(d) {
+  const T = LANG[lang];
+
+  // ── REST BAR ──
+  const restWrap = document.getElementById('rest-bar-wrap');
+  if(d.resting && d.rest_remaining > 0) {
+    restWrap.style.display = 'block';
+    const pct = (d.rest_remaining / REST_SECS) * 100;
+    document.getElementById('rest-fill').style.width = pct + '%';
+    document.getElementById('rest-countdown').textContent = d.rest_remaining.toFixed(1) + 's';
+    setInstr(T.rest(d.rest_remaining.toFixed(1)));
+  } else {
+    restWrap.style.display = 'none';
+  }
+
+  // ── REPS ──
+  const newReps = d.repCount || 0;
+  if(newReps !== repCount) {
+    repCount = newReps;
+    const el = document.getElementById('rep-n');
+    el.textContent = repCount;
+    el.classList.add('pop');
+    setTimeout(() => el.classList.remove('pop'), 250);
+
+    if(newReps > prevRep) {
+      const flash = document.getElementById('rep-flash');
+      flash.style.display = 'block';
+      setTimeout(() => flash.style.display='none', 500);
+      prevRep = newReps;
+    }
+    updateEndBtn();
+    if(repCount >= targetReps) { sessionDone(); return; }
+  }
+
+  // ── PHASE ──
+  if(d.phase) {
+    phase = d.phase;
+    document.getElementById('chip-down').classList.toggle('on', phase==='down');
+    document.getElementById('chip-up').classList.toggle('on', phase==='up');
+  }
+
+  // ── PROGRESS ──
+  document.getElementById('pfill').style.width =
+    Math.min((repCount/targetReps)*100, 100) + '%';
+
+  // ── ACCURACY ──
+  if(d.accuracy !== undefined) {
+    accHistory.push(d.accuracy);
+    const acc = d.accuracy;
+    const col = acc>=85 ? 'var(--good)' : acc>=60 ? 'var(--warn)' : 'var(--bad)';
+    const av  = document.getElementById('aval');
+    av.textContent    = acc + '%';
+    av.style.color    = col;
+    document.getElementById('afill').style.width      = acc + '%';
+    document.getElementById('afill').style.background = col;
+  }
+
+  // ── FEEDBACK ──
+  // Map server English feedback keys → current language
+  const fbRaw = d.feedback || '';
+  let localFb = fbRaw;
+
+  if(d.resting) {
+    localFb = T.rest(d.rest_remaining ? d.rest_remaining.toFixed(1) : '…');
+  } else if(fbRaw.includes('Rep') && fbRaw.includes('done')) {
+    const n = d.repCount;
+    localFb = T.repDone(n);
+  } else if(fbRaw.includes('Great flex')) {
+    localFb = T.goodFlex;
+  } else if(fbRaw.includes('fully extend')) {
+    localFb = T.extending;
+  } else if(fbRaw.includes('keep raising') || fbRaw.includes('Keep raising')) {
+    localFb = T.keepRaising;
+  } else if(fbRaw.includes('Hold the flex')) {
+    localFb = T.holdFlex;
+  } else if(fbRaw.includes('Raise') || fbRaw.includes('raise')) {
+    localFb = T.raise;
+  } else if(fbRaw.includes('No body') || d.landmark_status==='missing') {
+    localFb = T.noBody;
+  }
+
+  if(localFb && localFb !== lastFeedback) {
+    lastFeedback = localFb;
+    const fb = document.getElementById('fbox');
+    fb.textContent = localFb;
+    fb.className   = 'fbox';
+    if(d.accuracy >= 85)      fb.classList.add('good');
+    else if(d.accuracy >= 60) fb.classList.add('warn');
+    else                       fb.classList.add('bad');
+
+    if(!d.resting) speak(localFb);
+    if(!d.resting) setInstr(localFb);
+  }
+
+  if(d.landmark_status==='missing') {
+    const fb = document.getElementById('fbox');
+    fb.textContent = T.noBody;
+    fb.className   = 'fbox bad';
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  END BUTTON
+// ═══════════════════════════════════════════════════
+function updateEndBtn() {
+  const btn = document.getElementById('end-btn');
+  const lk  = document.getElementById('lock-msg');
+  if(repCount >= MIN_REPS) {
+    btn.classList.add('on');
+    lk.style.display = 'none';
+  } else {
+    btn.classList.remove('on');
+    lk.textContent   = LANG[lang].lockMsg(MIN_REPS - repCount);
+    lk.style.display = 'block';
+  }
+}
+
+function tryEnd() {
+  if(repCount < MIN_REPS) {
+    speak(LANG[lang].needMore(repCount), true);
+    const lk = document.getElementById('lock-msg');
+    lk.style.cssText += ';color:#fff;background:var(--bad);border-radius:5px;padding:3px 8px';
+    setTimeout(() => lk.style.cssText = '', 1200);
+    return;
+  }
+  finishSession();
+}
+
+function sessionDone() {
+  clearInterval(pollHandle); running = false;
+  speak(LANG[lang].complete(patient.name||'', targetReps), true);
+  setInstr(`🎉 Session complete! ${repCount} reps done. Generating report…`);
+  setTimeout(saveReport, 2800);
+}
+
+function finishSession() {
+  clearInterval(pollHandle); running = false;
+  speak(LANG[lang].sessionEnd, true);
+  saveReport();
+}
+
+function saveReport() {
+  const avg = accHistory.length
+    ? Math.round(accHistory.reduce((a,b)=>a+b,0)/accHistory.length) : 0;
+  const dur = Math.round((Date.now()-(sessionStart||Date.now()))/1000);
+  sessionStorage.setItem('report', JSON.stringify({
+    ...patient, repCount, targetReps, avgAccuracy:avg, duration:dur, lang,
+    date: new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}),
+    time: new Date().toLocaleTimeString('en-IN')
+  }));
+  window.location.href = '/report';
+}
+
+// Init
+updateEndBtn();
+setLang('en');
+</script>
+</body>
+</html>

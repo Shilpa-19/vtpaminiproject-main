@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VPTA – Virtual Physical Therapy Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --gd:#0d5c36;--gm:#1a8a52;--gl:#2ec27e;
+    --bg:#f0f7f3;--white:#fff;--text:#0d1f16;
+    --muted:#6b8c7a;--border:#c5e0d0;--r:16px;
+    --shadow:0 8px 40px rgba(13,92,54,.12);
+  }
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+  /* FLASK WARNING BANNER */
+  #flask-warning{
+    display:none;position:fixed;top:0;left:0;right:0;z-index:999;
+    background:#e05252;color:#fff;padding:14px 24px;
+    font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;
+    text-align:center;line-height:1.6;
+  }
+  #flask-warning span{font-weight:400;font-family:'DM Sans',sans-serif}
+
+  nav{background:var(--gd);padding:16px 40px;display:flex;justify-content:space-between;align-items:center}
+  .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:#fff}
+  .logo em{font-style:normal;color:var(--gl)}
+
+  .hero{
+    background:linear-gradient(135deg,var(--gd) 0%,var(--gm) 100%);
+    padding:70px 40px 55px;text-align:center;position:relative;overflow:hidden;
+  }
+  .hero::before{content:'';position:absolute;inset:0;
+    background:radial-gradient(ellipse at 70% 50%,rgba(46,194,126,.18) 0%,transparent 70%)}
+  .hero h1{font-family:'Syne',sans-serif;font-size:clamp(2rem,5vw,3.2rem);
+    font-weight:800;color:#fff;line-height:1.1;margin-bottom:14px;position:relative}
+  .hero h1 em{font-style:normal;color:var(--gl)}
+  .hero p{color:rgba(255,255,255,.78);font-size:1.1rem;max-width:500px;margin:0 auto;position:relative}
+
+  .steps{display:flex;justify-content:center;align-items:center;padding:30px 40px 0;gap:0}
+  .step{display:flex;align-items:center;gap:10px}
+  .sc{width:34px;height:34px;border-radius:50%;background:var(--gm);color:#fff;
+      font-family:'Syne',sans-serif;font-weight:700;font-size:.88rem;
+      display:flex;align-items:center;justify-content:center}
+  .step.active .sc{background:var(--gd);box-shadow:0 0 0 4px rgba(46,194,126,.25)}
+  .sl{font-size:.83rem;font-weight:500;color:var(--muted)}
+  .step.active .sl{color:var(--gd);font-weight:600}
+  .sline{width:56px;height:2px;background:var(--border);margin:0 8px}
+
+  .form-wrapper{max-width:640px;margin:36px auto 60px;padding:0 24px}
+  .form-card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);
+             padding:44px 48px;border:1px solid var(--border)}
+  .form-card h2{font-family:'Syne',sans-serif;font-size:1.65rem;font-weight:700;
+                color:var(--gd);margin-bottom:6px}
+  .form-card .sub{color:var(--muted);font-size:.93rem;margin-bottom:34px}
+
+  .fg{margin-bottom:20px}
+  .fg label{display:block;font-size:.78rem;font-weight:600;text-transform:uppercase;
+            letter-spacing:.06em;color:var(--gd);margin-bottom:7px}
+  .fg input,.fg select,.fg textarea{
+    width:100%;padding:12px 15px;border:1.5px solid var(--border);border-radius:10px;
+    font-family:'DM Sans',sans-serif;font-size:1rem;color:var(--text);
+    background:#f9fcfa;outline:none;transition:border-color .2s,box-shadow .2s}
+  .fg input:focus,.fg select:focus,.fg textarea:focus{
+    border-color:var(--gm);box-shadow:0 0 0 3px rgba(26,138,82,.1);background:#fff}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+  .intensity-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .iopt{border:1.5px solid var(--border);border-radius:10px;padding:11px;text-align:center;
+        cursor:pointer;transition:all .2s;background:#f9fcfa}
+  .iopt:hover{border-color:var(--gm)}
+  .iopt.sel{border-color:var(--gm);background:rgba(26,138,82,.08);box-shadow:0 0 0 3px rgba(26,138,82,.1)}
+  .iopt .ico{font-size:1.3rem;margin-bottom:3px}
+  .iopt .lbl{font-size:.8rem;font-weight:500}
+
+  .btn-primary{
+    width:100%;padding:15px;
+    background:linear-gradient(135deg,var(--gd),var(--gm));
+    color:#fff;border:none;border-radius:12px;
+    font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;
+    cursor:pointer;margin-top:10px;
+    box-shadow:0 4px 20px rgba(13,92,54,.25);transition:transform .15s,box-shadow .15s}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(13,92,54,.35)}
+
+  .disc{text-align:center;font-size:.76rem;color:var(--muted);margin-top:16px}
+
+  @media(max-width:600px){
+    .form-card{padding:28px 20px}
+    .row{grid-template-columns:1fr}
+    .intensity-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- This warning only shows if opened as a file:// instead of through Flask -->
+<div id="flask-warning">
+  ⚠️ You are opening this as a file — Flask is NOT running!
+  <br><span>Open your terminal, run <b>python app.py</b> inside the physio_ai folder, then go to <b>http://localhost:5000</b></span>
+</div>
+
+<nav>
+  <div class="logo">VP<em>T</em>A</div>
+  <div style="font-size:.85rem;color:rgba(255,255,255,.6)">Virtual Physical Therapy Assistant</div>
+</nav>
+
+<div class="hero">
+  <h1>AI-Powered<br><em>Physiotherapy</em> at Home</h1>
+  <p>Real-time exercise coaching using your webcam and computer vision — no equipment needed.</p>
+</div>
+
+<div class="steps">
+  <div class="step active"><div class="sc">1</div><div class="sl">Patient Details</div></div>
+  <div class="sline"></div>
+  <div class="step"><div class="sc">2</div><div class="sl">Therapy Session</div></div>
+  <div class="sline"></div>
+  <div class="step"><div class="sc">3</div><div class="sl">Report</div></div>
+</div>
+
+<div class="form-wrapper">
+  <div class="form-card">
+    <h2>Patient Details</h2>
+    <p class="sub">Fill in your information to generate a personalized therapy plan.</p>
+
+    <div class="row">
+      <div class="fg"><label>Full Name</label>
+        <input type="text" id="name" placeholder="e.g. Arjun Shetty" required></div>
+      <div class="fg"><label>Age</label>
+        <input type="number" id="age" placeholder="e.g. 35" min="1" max="120" required></div>
+    </div>
+    <div class="row">
+      <div class="fg"><label>Gender</label>
+        <select id="gender">
+          <option value="">Select gender</option>
+          <option>Male</option><option>Female</option><option>Other</option>
+        </select></div>
+      <div class="fg"><label>Dominant Hand</label>
+        <select id="hand"><option>Right</option><option>Left</option></select></div>
+    </div>
+    <div class="fg"><label>Condition / Injury</label>
+      <select id="condition">
+        <option value="Hand Rehabilitation">Hand Rehabilitation (Elbow Flexion)</option>
+        <option value="Shoulder Injury">Shoulder Injury</option>
+        <option value="Stroke Recovery">Stroke Recovery</option>
+        <option value="Post-Surgery">Post-Surgery Recovery</option>
+      </select></div>
+    <div class="fg"><label>Pain Level (1–10)</label>
+      <input type="number" id="pain" placeholder="e.g. 4" min="1" max="10"></div>
+    <div class="fg"><label>Target Repetitions per Set</label>
+      <select id="targetReps">
+        <option value="5">5 reps (beginner)</option>
+        <option value="10" selected>10 reps (standard)</option>
+        <option value="15">15 reps (advanced)</option>
+        <option value="20">20 reps (intense)</option>
+      </select></div>
+    <div class="fg"><label>Session Intensity</label>
+      <div class="intensity-grid">
+        <div class="iopt sel" onclick="selI(this,'Light')"><div class="ico">🌿</div><div class="lbl">Light</div></div>
+        <div class="iopt" onclick="selI(this,'Moderate')"><div class="ico">⚡</div><div class="lbl">Moderate</div></div>
+        <div class="iopt" onclick="selI(this,'Intensive')"><div class="ico">🔥</div><div class="lbl">Intensive</div></div>
+      </div></div>
+    <div class="fg"><label>Additional Notes (optional)</label>
+      <textarea id="notes" rows="2" placeholder="e.g. Right elbow injury, avoid full extension"></textarea></div>
+
+    <button class="btn-primary" onclick="startTherapy()">Start Therapy Session →</button>
+    <p class="disc">⚠️ This tool assists physiotherapy — always consult a licensed physiotherapist.</p>
+  </div>
+</div>
+
+<script>
+// ── Detect if opened as file:// — show warning ──
+if(window.location.protocol === 'file:'){
+  document.getElementById('flask-warning').style.display = 'block';
+  document.body.style.paddingTop = '80px';
+}
+
+let intensity = 'Light';
+function selI(el, val){
+  document.querySelectorAll('.iopt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel'); intensity=val;
+}
+
+function startTherapy(){
+  // If opened as file — block and explain
+  if(window.location.protocol === 'file:'){
+    alert('⚠️ Flask is not running!\n\nSteps to fix:\n1. Open Command Prompt\n2. cd into your physio_ai folder\n3. Run:  python app.py\n4. Open:  http://localhost:5000\n\nDo NOT open the HTML file directly in browser.');
+    return;
+  }
+
+  const name  = document.getElementById('name').value.trim();
+  const age   = document.getElementById('age').value.trim();
+  if(!name||!age){ alert('Please enter your name and age.'); return; }
+
+  sessionStorage.setItem('patient', JSON.stringify({
+    name, age,
+    gender:    document.getElementById('gender').value,
+    hand:      document.getElementById('hand').value,
+    condition: document.getElementById('condition').value,
+    pain:      document.getElementById('pain').value || '—',
+    targetReps:document.getElementById('targetReps').value,
+    intensity, notes: document.getElementById('notes').value.trim()
+  }));
+  window.location.href = '/therapy';
+}
+</script>
+</body>
+</html>
